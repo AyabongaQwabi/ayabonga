@@ -60,6 +60,12 @@ import { activityCsv, activityStatus, restoreActivityResults, type ActivitySort 
 import "./samsung-intents.css";
 
 const STORAGE_KEY = "qwabi-samsung-launcher-v1";
+// Explicit opt-in regression checks for the three old aliases reported to open Connections.
+const CONNECTION_TEST_SHORTCUTS = [
+  "com.android.settings/com.android.settings.Settings$WirelessSettingsActivity",
+  "com.android.settings/com.android.settings.Settings$WifiSettingsActivity",
+  "com.android.settings/com.android.settings.Settings$BluetoothSettingsActivity",
+].map(component => SAMSUNG_SHORTCUTS.find(item => item.component === component)).filter((item): item is ActivityShortcut => Boolean(item));
 type SavedState = {
   favourites: string[];
   recent: string[];
@@ -519,6 +525,30 @@ export default function SamsungIntents() {
           <h1>Activity manager</h1>
           <p>Your Samsung activity catalogue, saved shortcuts and test history.</p>
         </header>
+        <section className="sl-connection-tests" aria-labelledby="sl-connection-tests-title">
+          <h2 id="sl-connection-tests-title">Connections · old link tests</h2>
+          <p>These three old aliases previously opened Connections. Their original names do not guarantee the destination.</p>
+          <div className="sl-connection-test-grid">
+            {CONNECTION_TEST_SHORTCUTS.map((item, index) => {
+              const key = launchKey(item, targetPackage, channelId);
+              const didFail = failed.includes(key);
+              const didWork = worked.includes(key);
+              return <div key={item.id} className={`sl-connection-test ${didFail ? "is-failed" : didWork ? "is-worked" : ""}`}>
+                <a href={buildIntent(item, targetPackage, launchFallback(window.location.href, key), channelId)} onClick={event => {
+                  if (!android) { event.preventDefault(); setMessage("Open these test links from your Samsung phone."); return; }
+                  setSessionUnavailable(!saveSession());
+                  recordResult(key, "opened");
+                  setSaved(old => ({ ...old, recent: [item.id, ...old.recent.filter(id => id !== item.id)].slice(0, 12) }));
+                }}>Test {index + 1} · {["Wireless alias", "Wi-Fi alias", "Bluetooth alias"][index]} <ArrowUpRight size={15} aria-hidden="true" /></a>
+                <div className="sl-connection-test-results">
+                  <button type="button" aria-pressed={didWork} onClick={() => markWorked(key)}>Worked</button>
+                  <button type="button" aria-pressed={didFail} onClick={() => markFailed(key, !didFail)}>{didFail ? "Clear failure" : "Didn’t open"}</button>
+                  <button type="button" onClick={() => markFailed(key, true, "wrong-screen")}>Wrong screen</button>
+                </div>
+              </div>;
+            })}
+          </div>
+        </section>
         <section className="sl-manager-overview" aria-label="Activity overview">
           {([
             ["All shortcuts", catalog.length, "In this collection"],

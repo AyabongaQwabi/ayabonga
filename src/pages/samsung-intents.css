@@ -1209,3 +1209,15 @@
 .sl-activity-history small { grid-column: 1 / -1; }
 /* Leave room for the site's fixed navigation on small screens too. */
 .samsung-launcher { padding-top: 88px; }
+.sl-connection-tests { margin: 18px 0; padding: 14px; border: 1px solid #e7c87955; border-radius: 7px; background: #e7c87908; }
+.sl-connection-tests h2 { font-size: 15px; font-weight: 500; }
+.sl-connection-tests > p { margin: 5px 0 12px; color: var(--sl-dim); font-size: 12px; line-height: 1.6; }
+.sl-connection-test-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.sl-connection-test { min-width: 0; }
+.sl-connection-test > a { display: flex; align-items: center; justify-content: center; gap: 5px; min-height: 44px; padding: 9px; color: #0a192f; background: var(--sl-gold); border-radius: 5px; font-size: 12px; font-weight: 500; }
+.sl-connection-test.is-failed > a { background: #ffc1c5; }
+.sl-connection-test.is-worked > a { background: #90e1bb; }
+.sl-connection-test-results { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 6px; }
+.sl-connection-test-results button { min-height: 36px; font-size: 11px; text-decoration: underline; color: var(--sl-dim); }
+.sl-connection-test-results button[aria-pressed="true"] { color: var(--sl-ink); }
+@media (max-width: 600px) { .sl-connection-test-grid { grid-template-columns: 1fr; } }
