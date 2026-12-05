@@ -124,6 +124,12 @@ export function SiteFooter() {
               Browser crash test
             </TransitionLink>
             <a
+              href="/android-test.html"
+              className="interactive-link hover:text-[var(--warm-white)]"
+            >
+              Android test kit
+            </a>
+            <a
               href={BUSINESS_SITE_ORIGIN}
               target="_blank"
               rel="noopener noreferrer"
