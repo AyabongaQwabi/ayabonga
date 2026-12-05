@@ -4,155 +4,183 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Android Browser Test Kit</title>
+<title>Android / WebView Test Kit</title>
 <style>
   * { box-sizing: border-box; }
   body {
-    margin: 0;
-    padding: 16px;
+    margin: 0; padding: 16px;
     font-family: -apple-system, Roboto, "Droid Sans", Arial, sans-serif;
-    background: #0e1016;
-    color: #e8e8ea;
-    line-height: 1.4;
+    background: #0e1016; color: #e8e8ea; line-height: 1.4;
     -webkit-text-size-adjust: 100%;
   }
   h1 { font-size: 20px; margin: 0 0 4px; }
   h2 { font-size: 15px; margin: 24px 0 8px; color: #8ad; text-transform: uppercase; letter-spacing: .05em; }
   p.sub { margin: 0 0 12px; font-size: 13px; color: #9a9aa5; }
-  .grid { display: block; }
   button {
-    display: block;
-    width: 100%;
-    margin: 0 0 8px;
-    padding: 14px 16px;
-    font-size: 15px;
-    text-align: left;
-    color: #fff;
-    background: #1e2330;
-    border: 1px solid #2f3647;
-    border-radius: 8px;
-    cursor: pointer;
-    -webkit-appearance: none;
+    display: block; width: 100%; margin: 0 0 8px; padding: 14px 16px;
+    font-size: 15px; text-align: left; color: #fff;
+    background: #1e2330; border: 1px solid #2f3647; border-radius: 8px;
+    cursor: pointer; -webkit-appearance: none;
   }
   button:active { background: #2a3142; }
   button.danger { background: #3a1620; border-color: #5a2030; }
-  button.danger:active { background: #4a1c2a; }
+  button.armed { background: #a3243b !important; border-color: #ff5a78 !important; }
   .row2 button { width: 49%; display: inline-block; margin-right: 2%; vertical-align: top; }
   .row2 button:nth-child(2n) { margin-right: 0; }
   #log {
-    margin-top: 8px;
-    padding: 12px;
-    background: #05070b;
-    border: 1px solid #222838;
-    border-radius: 8px;
-    font-family: "Droid Sans Mono", monospace;
-    font-size: 12px;
-    white-space: pre-wrap;
-    word-break: break-word;
-    min-height: 80px;
-    max-height: 240px;
-    overflow: auto;
+    margin-top: 8px; padding: 12px; background: #05070b; border: 1px solid #222838;
+    border-radius: 8px; font-family: "Droid Sans Mono", monospace; font-size: 12px;
+    white-space: pre-wrap; word-break: break-word; min-height: 70px; max-height: 220px; overflow: auto;
   }
   .logbar { position: sticky; top: 0; z-index: 5; background: #0e1016; padding-bottom: 8px; }
-  .clearbtn { width: auto; display: inline-block; padding: 6px 12px; font-size: 12px; margin: 0; }
+  .clearbtn { width: auto; display: inline-block; padding: 6px 12px; font-size: 12px; margin: 0 6px 0 0; }
   table.feat { width: 100%; border-collapse: collapse; font-size: 13px; }
-  table.feat td { padding: 5px 4px; border-bottom: 1px solid #1c2130; }
+  table.feat td { padding: 5px 4px; border-bottom: 1px solid #1c2130; vertical-align: top; }
   table.feat td:last-child { text-align: right; font-weight: bold; }
-  .yes { color: #4caf7d; }
-  .no { color: #d9607a; }
+  .yes { color: #4caf7d; } .no { color: #d9607a; } .val { color: #cfd3dc; font-weight: normal; }
   .warn { font-size: 12px; color: #d9a066; margin: 0 0 12px; }
+  .banner { padding: 12px 14px; border-radius: 8px; margin: 0 0 14px; font-size: 13px; }
+  .banner.wv { background: #3a2a10; border: 1px solid #6a5020; color: #ffce7a; }
+  .banner.br { background: #122a1c; border: 1px solid #22513a; color: #8fe0b0; }
 </style>
 </head>
 <body>
 
-<h1>Android Browser Test Kit</h1>
-<p class="sub">Plain HTML + ES5. Tap a button, watch the log. Works on old stock browsers.</p>
+<h1>Android / WebView Test Kit</h1>
+<p class="sub">Plain HTML + ES5. All output goes to the log below (native dialogs are not used, since WebViews often ignore them).</p>
+
+<div id="envBanner" class="banner br">Detecting environment...</div>
 
 <div class="logbar">
   <button class="clearbtn" onclick="clearLog()">Clear log</button>
+  <button class="clearbtn" onclick="runAllSafe()">Run all safe tests</button>
+  <button class="clearbtn" onclick="copyDiag()">Copy diagnostics</button>
   <pre id="log">Ready.</pre>
 </div>
 
 <h2>Share &amp; app links</h2>
 <button onclick="testShare()">Open share menu (Web Share API)</button>
 <button onclick="testShareFile()">Share an image file</button>
-<button onclick="openAppLink('whatsapp://send?text=' + encodeURIComponent('Test from qwabi.co.za'), 'https://wa.me/?text=' + encodeURIComponent('Test from qwabi.co.za'))">Open WhatsApp (app, with web fallback)</button>
-<button onclick="openUrl('tel:+27000000000')">Open dialer (tel:)</button>
-<button onclick="openUrl('sms:+27000000000?body=Test')">Open SMS app (sms:)</button>
-<button onclick="openUrl('mailto:test@example.com?subject=Test&body=Hi')">Open email app (mailto:)</button>
-<button onclick="openAppLink('geo:-33.9249,18.4241?q=Cape+Town', 'https://www.google.com/maps?q=-33.9249,18.4241')">Open maps (geo:, with web fallback)</button>
-<button onclick="openAppLink('intent://scan/#Intent;scheme=zxing;package=com.google.zxing.client.android;S.browser_fallback_url=' + encodeURIComponent('https://www.qwabi.co.za') + ';end', 'https://www.qwabi.co.za')">Fire an Android intent:// URL</button>
-<button onclick="openAppLink('market://details?id=com.android.chrome', 'https://play.google.com/store/apps/details?id=com.android.chrome')">Open Play Store (market:, with web fallback)</button>
-<button onclick="openTab()">Open a new tab (window.open)</button>
-<p class="warn">Note: intent://, market:// and whatsapp:// only work on Chromium-based Android browsers that pass the scheme to the OS. On other browsers you will see "unknown url scheme"; the buttons above fall back to an https link after ~1.5s.</p>
+<button onclick="openAppLink('whatsapp://send?text=' + encodeURIComponent('Test'), 'https://wa.me/?text=' + encodeURIComponent('Test'))">WhatsApp (app, web fallback)</button>
+<button onclick="openUrl('tel:+27000000000')">Dialer (tel:)</button>
+<button onclick="openUrl('sms:+27000000000?body=Test')">SMS (sms:)</button>
+<button onclick="openUrl('mailto:test@example.com?subject=Test')">Email (mailto:)</button>
+<button onclick="openAppLink('geo:-33.9249,18.4241?q=Cape+Town', 'https://www.google.com/maps?q=-33.9249,18.4241')">Maps (geo:, web fallback)</button>
+<button onclick="openAppLink('intent://scan/#Intent;scheme=zxing;package=com.google.zxing.client.android;S.browser_fallback_url=' + encodeURIComponent('https://www.qwabi.co.za') + ';end', 'https://www.qwabi.co.za')">Android intent:// URL</button>
+<button onclick="openAppLink('market://details?id=com.android.chrome', 'https://play.google.com/store/apps/details?id=com.android.chrome')">Play Store (market:, web fallback)</button>
+<button onclick="openTab()">Open new tab (window.open)</button>
+<p class="warn">In a WebView, custom schemes (intent://, market://, whatsapp://, even tel:/sms:) only work if the host app's WebViewClient handles them. Otherwise you get "unknown url scheme". The buttons above fall back to https after ~1.5s.</p>
 
 <h2>Device &amp; sensors</h2>
 <button onclick="testVibrate()">Vibrate</button>
 <button onclick="testGeo()">Get GPS location</button>
 <button onclick="testBattery()">Read battery status</button>
 <button onclick="testNetwork()">Read network info</button>
-<button onclick="testOrientation()">Read device orientation (tilt phone)</button>
-<button onclick="testMotion()">Read motion / accelerometer</button>
+<button onclick="testOrientation()">Device orientation (tilt phone)</button>
+<button onclick="testMotion()">Motion / accelerometer</button>
 <button onclick="testCamera()">Open camera stream (then stop)</button>
 <button onclick="testWakeLock()">Keep screen awake (Wake Lock)</button>
 <button onclick="testFullscreen()">Go fullscreen</button>
 
-<h2>Clipboard, notifications, storage</h2>
+<h2>Clipboard, storage, misc</h2>
 <button onclick="testClipboardWrite()">Copy text to clipboard</button>
 <button onclick="testClipboardRead()">Read text from clipboard</button>
-<button onclick="testNotify()">Show a notification</button>
+<button onclick="testNotify()">Request + show a notification</button>
 <button onclick="testLocalStorage()">localStorage write + read</button>
+<button onclick="testIndexedDb()">IndexedDB open test</button>
 <button onclick="testCookie()">Cookie write + read</button>
 <button onclick="testDownload()">Download a text file</button>
 <button onclick="testBeep()">Play a beep (Web Audio)</button>
 
-<h2>Dialogs &amp; info</h2>
+<h2>Native dialogs (often dead in a WebView)</h2>
 <div class="row2">
-  <button onclick="window.alert('alert() works')">alert()</button>
-  <button onclick="log('confirm: ' + window.confirm('Press OK or Cancel'))">confirm()</button>
-  <button onclick="log('prompt: ' + window.prompt('Type something', 'hi'))">prompt()</button>
-  <button onclick="dumpUA()">Show user agent</button>
+  <button onclick="testAlert()">alert()</button>
+  <button onclick="testConfirm()">confirm()</button>
+  <button onclick="testPrompt()">prompt()</button>
+  <button onclick="dumpUA()">Dump user agent</button>
 </div>
+<p class="warn">If these do nothing, the host app has no WebChromeClient. That is a host-app setting, not fixable from JavaScript.</p>
 
-<h2>Crash &amp; stress (destructive)</h2>
-<p class="warn">These hang or kill the tab on purpose. Each one asks first.</p>
-<button class="danger" onclick="crashMemory()">Crash: exhaust memory</button>
-<button class="danger" onclick="crashHang()">Crash: freeze tab (infinite loop)</button>
-<button class="danger" onclick="crashPushState()">Crash: history.pushState flood</button>
-<button class="danger" onclick="crashRecursion()">Crash: stack overflow</button>
-<button class="danger" onclick="crashDom()">Crash: flood the DOM with nodes</button>
-<button class="danger" onclick="crashThrow()">Throw an uncaught error</button>
+<h2>Crash &amp; stress (two taps to fire)</h2>
+<p class="warn">Tap once to arm (button turns red), tap again to fire. No native confirm is used. On a WebView, a renderer out-of-memory fires onRenderProcessGone in the host app; if the app does not handle it, the whole app crashes.</p>
+<button class="danger" onclick="arm(this, crashMemoryArrays)">Crash: exhaust memory (arrays)</button>
+<button class="danger" onclick="arm(this, crashMemoryBuffers)">Crash: exhaust memory (ArrayBuffers)</button>
+<button class="danger" onclick="arm(this, crashHang)">Hang: infinite loop (ANR)</button>
+<button class="danger" onclick="arm(this, crashRecursion)">Crash: stack overflow</button>
+<button class="danger" onclick="arm(this, crashDom)">Crash: flood the DOM</button>
+<button class="danger" onclick="arm(this, crashCanvas)">Crash: giant canvas allocations</button>
+<button class="danger" onclick="arm(this, crashWebgl)">Crash: WebGL context flood</button>
+<button class="danger" onclick="arm(this, crashRaf)">Crash: requestAnimationFrame memory bomb</button>
+<button class="danger" onclick="arm(this, crashWorkers)">Stress: spawn busy Web Workers</button>
+<button class="danger" onclick="arm(this, crashReloadBomb)">Crash: reload bomb</button>
+<button class="danger" onclick="arm(this, crashBlobBomb)">Crash: blob URL flood</button>
+<button class="danger" onclick="arm(this, crashThrow)">Throw an uncaught error</button>
 
-<h2>Feature support on this browser</h2>
+<h2>Environment diagnostics</h2>
+<table class="feat" id="diag"><tbody></tbody></table>
+
+<h2>Feature support</h2>
 <table class="feat" id="feat"><tbody></tbody></table>
 
+<h2>How to inspect the WebView itself</h2>
+<p class="sub" style="font-size:13px">
+JavaScript cannot read the native WebSettings (Java/Kotlin side). To actually view and change them:
+<br>1. In the app, call <b>WebView.setWebContentsDebuggingEnabled(true)</b>.
+<br>2. Connect the phone by USB, open <b>chrome://inspect</b> in desktop Chrome, and inspect this WebView live (console, network, run any JS).
+<br>3. Native dialogs need a <b>WebChromeClient</b>; custom URL schemes need <b>shouldOverrideUrlLoading</b> in your <b>WebViewClient</b>.
+</p>
+
 <script>
-/* ---- logging ---- */
+/* ---------- logging ---------- */
 function log(msg) {
   var el = document.getElementById('log');
-  var now = new Date();
-  var t = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
+  var n = new Date();
+  var t = ('0'+n.getHours()).slice(-2)+':'+('0'+n.getMinutes()).slice(-2)+':'+('0'+n.getSeconds()).slice(-2);
   el.textContent = '[' + t + '] ' + msg + '\n' + el.textContent;
 }
 function clearLog() { document.getElementById('log').textContent = 'Ready.'; }
-function run(label, fn) {
-  try { fn(); } catch (e) { log(label + ' ERROR: ' + (e && e.message ? e.message : e)); }
+function run(label, fn) { try { fn(); } catch (e) { log(label + ' ERROR: ' + emsg(e)); } }
+function emsg(e) { return (e && e.message) ? e.message : ('' + e); }
+
+/* ---------- two-tap arm (replaces native confirm) ---------- */
+function arm(btn, fn) {
+  if (btn.getAttribute('data-armed') === '1') {
+    btn.setAttribute('data-armed', '0');
+    btn.className = btn.className.replace(' armed', '');
+    btn.textContent = btn.getAttribute('data-label');
+    log('Firing: ' + btn.getAttribute('data-label'));
+    fn();
+    return;
+  }
+  var all = document.getElementsByTagName('button');
+  for (var i = 0; i < all.length; i++) {
+    if (all[i].getAttribute('data-armed') === '1') {
+      all[i].setAttribute('data-armed', '0');
+      all[i].className = all[i].className.replace(' armed', '');
+      if (all[i].getAttribute('data-label')) all[i].textContent = all[i].getAttribute('data-label');
+    }
+  }
+  btn.setAttribute('data-label', btn.textContent);
+  btn.setAttribute('data-armed', '1');
+  btn.className += ' armed';
+  btn.textContent = 'TAP AGAIN TO FIRE: ' + btn.getAttribute('data-label');
+  setTimeout(function () {
+    if (btn.getAttribute('data-armed') === '1') {
+      btn.setAttribute('data-armed', '0');
+      btn.className = btn.className.replace(' armed', '');
+      btn.textContent = btn.getAttribute('data-label');
+    }
+  }, 5000);
 }
 
-/* ---- share & links ---- */
-function openUrl(url) {
-  log('Opening: ' + url);
-  run('openUrl', function () { window.location.href = url; });
-}
+/* ---------- share & links ---------- */
+function openUrl(url) { log('Opening: ' + url); run('openUrl', function () { window.location.href = url; }); }
 function openTab() {
   run('window.open', function () {
     var w = window.open('https://www.qwabi.co.za', '_blank');
-    log('window.open returned: ' + (w ? 'a window' : 'null (blocked?)'));
+    log('window.open returned: ' + (w ? 'a window' : 'null (blocked)'));
   });
 }
-/* Try an app/custom scheme; if nothing handles it in ~1.5s, open an https fallback.
-   "unknown url scheme" errors are not catchable in JS, so we detect success by the
-   page being backgrounded (the app opening) instead. */
 function openAppLink(appUrl, fallbackUrl) {
   log('Trying: ' + appUrl);
   var left = false;
@@ -162,239 +190,206 @@ function openAppLink(appUrl, fallbackUrl) {
   window.addEventListener('blur', onLeave);
   var timer = setTimeout(function () {
     document.removeEventListener('visibilitychange', onLeave);
-    window.removeEventListener('pagehide', onLeave);
-    window.removeEventListener('blur', onLeave);
     if (left) { log('An app handled it.'); return; }
-    log('No app handled the scheme on this browser.');
+    log('No app handled the scheme on this WebView.');
     if (fallbackUrl) { log('Falling back to: ' + fallbackUrl); window.location.href = fallbackUrl; }
   }, 1500);
-  try {
-    window.location.href = appUrl;
-  } catch (e) {
-    clearTimeout(timer);
-    log('Scheme rejected: ' + (e && e.message ? e.message : e));
-    if (fallbackUrl) { log('Falling back to: ' + fallbackUrl); window.location.href = fallbackUrl; }
-  }
+  try { window.location.href = appUrl; }
+  catch (e) { clearTimeout(timer); log('Scheme rejected: ' + emsg(e)); if (fallbackUrl) window.location.href = fallbackUrl; }
 }
 function testShare() {
   if (!navigator.share) { log('navigator.share NOT supported'); return; }
-  navigator.share({ title: 'qwabi.co.za', text: 'Test share', url: 'https://www.qwabi.co.za' })
-    .then(function () { log('Share: completed'); })
-    .catch(function (e) { log('Share: ' + (e && e.message ? e.message : 'cancelled')); });
+  navigator.share({ title: 'qwabi.co.za', text: 'Test', url: 'https://www.qwabi.co.za' })
+    .then(function () { log('Share: done'); }).catch(function (e) { log('Share: ' + emsg(e)); });
 }
 function testShareFile() {
-  if (!navigator.canShare) { log('navigator.canShare NOT supported'); return; }
+  if (!navigator.canShare) { log('canShare NOT supported'); return; }
   run('shareFile', function () {
-    var canvas = document.createElement('canvas');
-    canvas.width = 64; canvas.height = 64;
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#4caf7d'; ctx.fillRect(0, 0, 64, 64);
-    canvas.toBlob(function (blob) {
-      var file = new File([blob], 'test.png', { type: 'image/png' });
-      if (!navigator.canShare({ files: [file] })) { log('File share NOT supported'); return; }
-      navigator.share({ files: [file], title: 'Test image' })
-        .then(function () { log('File share: done'); })
-        .catch(function (e) { log('File share: ' + e); });
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    c.getContext('2d').fillRect(0, 0, 64, 64);
+    c.toBlob(function (b) {
+      var f = new File([b], 'test.png', { type: 'image/png' });
+      if (!navigator.canShare({ files: [f] })) { log('File share NOT supported'); return; }
+      navigator.share({ files: [f] }).then(function () { log('File share: done'); }).catch(function (e) { log('File share: ' + emsg(e)); });
     });
   });
 }
 
-/* ---- device ---- */
-function testVibrate() {
-  if (!navigator.vibrate) { log('navigator.vibrate NOT supported'); return; }
-  var ok = navigator.vibrate([200, 100, 200]);
-  log('vibrate() returned ' + ok);
-}
+/* ---------- device ---------- */
+function testVibrate() { if (!navigator.vibrate) { log('vibrate NOT supported'); return; } log('vibrate() -> ' + navigator.vibrate([200, 100, 200])); }
 function testGeo() {
   if (!navigator.geolocation) { log('geolocation NOT supported'); return; }
-  log('Requesting location...');
+  log('Requesting GPS...');
   navigator.geolocation.getCurrentPosition(
-    function (pos) { log('GPS: ' + pos.coords.latitude.toFixed(4) + ', ' + pos.coords.longitude.toFixed(4) + ' (+-' + Math.round(pos.coords.accuracy) + 'm)'); },
-    function (err) { log('GPS error: ' + err.message); },
-    { enableHighAccuracy: true, timeout: 10000 }
-  );
+    function (p) { log('GPS: ' + p.coords.latitude.toFixed(4) + ', ' + p.coords.longitude.toFixed(4) + ' +-' + Math.round(p.coords.accuracy) + 'm'); },
+    function (e) { log('GPS error: ' + e.message); }, { enableHighAccuracy: true, timeout: 10000 });
 }
-function testBattery() {
-  if (!navigator.getBattery) { log('getBattery NOT supported'); return; }
-  navigator.getBattery().then(function (b) {
-    log('Battery: ' + Math.round(b.level * 100) + '%, charging=' + b.charging);
-  });
-}
-function testNetwork() {
-  var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
-  if (!c) { log('navigator.connection NOT supported'); return; }
-  log('Network: type=' + (c.effectiveType || c.type || '?') + ', downlink=' + c.downlink + 'Mb, saveData=' + c.saveData);
-}
+function testBattery() { if (!navigator.getBattery) { log('getBattery NOT supported'); return; } navigator.getBattery().then(function (b) { log('Battery: ' + Math.round(b.level * 100) + '% charging=' + b.charging); }); }
+function testNetwork() { var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection; if (!c) { log('connection NOT supported'); return; } log('Network: ' + (c.effectiveType || c.type || '?') + ' downlink=' + c.downlink + ' saveData=' + c.saveData); }
 function testOrientation() {
   if (!window.DeviceOrientationEvent) { log('DeviceOrientation NOT supported'); return; }
   log('Tilt the phone...');
-  function handler(e) {
-    log('Orientation a=' + fmt(e.alpha) + ' b=' + fmt(e.beta) + ' g=' + fmt(e.gamma));
-    window.removeEventListener('deviceorientation', handler);
-  }
-  window.addEventListener('deviceorientation', handler);
+  function h(e) { log('Orient a=' + f1(e.alpha) + ' b=' + f1(e.beta) + ' g=' + f1(e.gamma)); window.removeEventListener('deviceorientation', h); }
+  window.addEventListener('deviceorientation', h);
 }
 function testMotion() {
   if (!window.DeviceMotionEvent) { log('DeviceMotion NOT supported'); return; }
   log('Move the phone...');
-  function handler(e) {
-    var a = e.accelerationIncludingGravity || {};
-    log('Motion x=' + fmt(a.x) + ' y=' + fmt(a.y) + ' z=' + fmt(a.z));
-    window.removeEventListener('devicemotion', handler);
-  }
-  window.addEventListener('devicemotion', handler);
+  function h(e) { var a = e.accelerationIncludingGravity || {}; log('Motion x=' + f1(a.x) + ' y=' + f1(a.y) + ' z=' + f1(a.z)); window.removeEventListener('devicemotion', h); }
+  window.addEventListener('devicemotion', h);
 }
-function fmt(n) { return (n == null) ? '?' : Number(n).toFixed(1); }
+function f1(n) { return (n == null) ? '?' : Number(n).toFixed(1); }
 function testCamera() {
   var gum = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
   if (!gum) { log('getUserMedia NOT supported'); return; }
   log('Requesting camera...');
-  navigator.mediaDevices.getUserMedia({ video: true }).then(function (stream) {
-    log('Camera: granted, stopping stream');
-    var tracks = stream.getTracks();
-    for (var i = 0; i < tracks.length; i++) tracks[i].stop();
-  }).catch(function (e) { log('Camera error: ' + e.message); });
+  navigator.mediaDevices.getUserMedia({ video: true }).then(function (s) {
+    log('Camera: granted, stopping'); var t = s.getTracks(); for (var i = 0; i < t.length; i++) t[i].stop();
+  }).catch(function (e) { log('Camera error: ' + emsg(e)); });
 }
-function testWakeLock() {
-  if (!navigator.wakeLock) { log('Wake Lock NOT supported'); return; }
-  navigator.wakeLock.request('screen').then(function () { log('Wake Lock: screen will stay on'); })
-    .catch(function (e) { log('Wake Lock error: ' + e.message); });
-}
-function testFullscreen() {
-  var el = document.documentElement;
-  var fn = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen;
-  if (!fn) { log('Fullscreen NOT supported'); return; }
-  run('fullscreen', function () { fn.call(el); log('Fullscreen requested'); });
-}
+function testWakeLock() { if (!navigator.wakeLock) { log('Wake Lock NOT supported'); return; } navigator.wakeLock.request('screen').then(function () { log('Wake Lock: active'); }).catch(function (e) { log('Wake Lock error: ' + emsg(e)); }); }
+function testFullscreen() { var el = document.documentElement; var fn = el.requestFullscreen || el.webkitRequestFullscreen; if (!fn) { log('Fullscreen NOT supported'); return; } run('fullscreen', function () { fn.call(el); log('Fullscreen requested'); }); }
 
-/* ---- clipboard / notify / storage ---- */
-function testClipboardWrite() {
-  if (!navigator.clipboard || !navigator.clipboard.writeText) { log('Clipboard write NOT supported'); return; }
-  navigator.clipboard.writeText('Copied from qwabi.co.za at ' + new Date().toISOString())
-    .then(function () { log('Clipboard: text copied'); })
-    .catch(function (e) { log('Clipboard write error: ' + e.message); });
-}
-function testClipboardRead() {
-  if (!navigator.clipboard || !navigator.clipboard.readText) { log('Clipboard read NOT supported'); return; }
-  navigator.clipboard.readText().then(function (t) { log('Clipboard holds: ' + t); })
-    .catch(function (e) { log('Clipboard read error: ' + e.message); });
-}
-function testNotify() {
-  if (!('Notification' in window)) { log('Notifications NOT supported'); return; }
-  Notification.requestPermission().then(function (p) {
-    log('Notification permission: ' + p);
-    if (p === 'granted') { try { new Notification('qwabi.co.za', { body: 'Test notification' }); } catch (e) { log('Notify error: ' + e.message); } }
-  });
-}
-function testLocalStorage() {
-  run('localStorage', function () {
-    localStorage.setItem('qwabi_test', '' + Date.now());
-    log('localStorage read back: ' + localStorage.getItem('qwabi_test'));
-  });
-}
-function testCookie() {
-  run('cookie', function () {
-    document.cookie = 'qwabi_test=1; path=/';
-    log('document.cookie: ' + (document.cookie || '(empty / blocked)'));
-  });
-}
-function testDownload() {
-  run('download', function () {
-    var a = document.createElement('a');
-    a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('Hello from qwabi.co.za\n' + new Date());
-    a.download = 'qwabi-test.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    log('Download triggered (check downloads)');
-  });
-}
-function testBeep() {
-  var AC = window.AudioContext || window.webkitAudioContext;
-  if (!AC) { log('Web Audio NOT supported'); return; }
-  run('beep', function () {
-    var ctx = new AC();
-    var osc = ctx.createOscillator();
-    osc.type = 'sine'; osc.frequency.value = 660;
-    osc.connect(ctx.destination);
-    osc.start();
-    setTimeout(function () { osc.stop(); if (ctx.close) ctx.close(); }, 250);
-    log('Beep played');
-  });
-}
-function dumpUA() {
-  log('Platform: ' + navigator.platform + ' | screen ' + screen.width + 'x' + screen.height + ' dpr=' + (window.devicePixelRatio || 1));
-  log('UA: ' + navigator.userAgent);
-}
+/* ---------- clipboard / storage ---------- */
+function testClipboardWrite() { if (!navigator.clipboard || !navigator.clipboard.writeText) { log('Clipboard write NOT supported'); return; } navigator.clipboard.writeText('Copied at ' + new Date().toISOString()).then(function () { log('Clipboard: copied'); }).catch(function (e) { log('Clipboard write error: ' + emsg(e)); }); }
+function testClipboardRead() { if (!navigator.clipboard || !navigator.clipboard.readText) { log('Clipboard read NOT supported'); return; } navigator.clipboard.readText().then(function (t) { log('Clipboard holds: ' + t); }).catch(function (e) { log('Clipboard read error: ' + emsg(e)); }); }
+function testNotify() { if (!('Notification' in window)) { log('Notifications NOT supported'); return; } Notification.requestPermission().then(function (p) { log('Notification permission: ' + p); if (p === 'granted') { try { new Notification('qwabi.co.za', { body: 'Test' }); } catch (e) { log('Notify error: ' + emsg(e)); } } }); }
+function testLocalStorage() { run('localStorage', function () { localStorage.setItem('qwabi_test', '' + Date.now()); log('localStorage read back: ' + localStorage.getItem('qwabi_test')); }); }
+function testIndexedDb() { if (!window.indexedDB) { log('IndexedDB NOT supported'); return; } var r = indexedDB.open('qwabi_test', 1); r.onsuccess = function () { log('IndexedDB: opened ok'); r.result.close(); }; r.onerror = function () { log('IndexedDB error'); }; }
+function testCookie() { run('cookie', function () { document.cookie = 'qwabi_test=1; path=/'; log('document.cookie: ' + (document.cookie || '(empty / blocked)')); }); }
+function testDownload() { run('download', function () { var a = document.createElement('a'); a.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent('Hello\n' + new Date()); a.download = 'qwabi-test.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a); log('Download triggered'); }); }
+function testBeep() { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) { log('Web Audio NOT supported'); return; } run('beep', function () { var ctx = new AC(); var o = ctx.createOscillator(); o.frequency.value = 660; o.connect(ctx.destination); o.start(); setTimeout(function () { o.stop(); if (ctx.close) ctx.close(); }, 250); log('Beep played'); }); }
 
-/* ---- crash / stress ---- */
-function confirmCrash(what) { return window.confirm('This will ' + what + '. Continue?'); }
-function crashMemory() {
-  if (!confirmCrash('try to crash the tab by exhausting memory')) return;
-  log('Exhausting memory...');
-  var hog = [];
-  var t = setInterval(function () { for (var n = 0; n < 50; n++) hog.push(new Array(1e7).join('x')); }, 0);
+/* ---------- native dialogs (detect if they even work) ---------- */
+function testAlert() { log('Calling alert()... if nothing popped up, no WebChromeClient'); window.alert('alert() works'); log('alert() returned'); }
+function testConfirm() { var r = window.confirm('Press OK or Cancel'); log('confirm() returned ' + r + (r === false ? ' (may mean no dialog shown)' : '')); }
+function testPrompt() { var r = window.prompt('Type something', 'hi'); log('prompt() returned ' + (r === null ? 'null (cancelled or no dialog)' : r)); }
+function dumpUA() { log('Platform: ' + navigator.platform + ' screen ' + screen.width + 'x' + screen.height + ' dpr=' + (window.devicePixelRatio || 1)); log('UA: ' + navigator.userAgent); }
+
+/* ---------- crash / stress ---------- */
+function crashMemoryArrays() { log('Exhausting memory (arrays)...'); var h = []; setInterval(function () { for (var n = 0; n < 50; n++) h.push(new Array(1e7).join('x')); }, 0); }
+function crashMemoryBuffers() { log('Exhausting memory (ArrayBuffers)...'); var h = []; setInterval(function () { for (var n = 0; n < 20; n++) h.push(new ArrayBuffer(64 * 1024 * 1024)); }, 0); }
+function crashHang() { log('Freezing (infinite loop)...'); while (true) {} }
+function crashRecursion() { log('Recursing...'); (function r(n) { return r(n + 1) + 1; })(0); }
+function crashDom() { log('Flooding DOM...'); setInterval(function () { for (var n = 0; n < 20000; n++) document.body.appendChild(document.createElement('div')); }, 0); }
+function crashCanvas() { log('Allocating giant canvases...'); var h = []; setInterval(function () { for (var n = 0; n < 5; n++) { var c = document.createElement('canvas'); c.width = 8000; c.height = 8000; c.getContext('2d').fillRect(0, 0, 8000, 8000); h.push(c); } }, 0); }
+function crashWebgl() { log('Flooding WebGL contexts...'); var h = []; for (var i = 0; i < 200; i++) { var c = document.createElement('canvas'); c.width = 2048; c.height = 2048; var gl = c.getContext('webgl'); if (gl) { gl.clear(gl.COLOR_BUFFER_BIT); h.push(gl); } } log('Created ' + h.length + ' GL contexts'); }
+function crashRaf() { log('rAF memory bomb...'); var h = []; (function loop() { for (var n = 0; n < 20; n++) h.push(new Array(1e6).fill(0)); requestAnimationFrame(loop); })(); }
+function crashWorkers() {
+  if (!window.Worker) { log('Web Workers NOT supported'); return; }
+  log('Spawning busy workers...');
+  var src = 'while(true){var x=0;for(var i=0;i<1e7;i++)x+=i;}';
+  var url = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));
+  var cores = navigator.hardwareConcurrency || 4;
+  for (var i = 0; i < cores * 2; i++) { try { new Worker(url); } catch (e) { log('Worker error: ' + emsg(e)); break; } }
+  log('Spawned ' + (cores * 2) + ' workers');
 }
-function crashHang() {
-  if (!confirmCrash('freeze the tab in an infinite loop')) return;
-  log('Freezing...');
-  while (true) {}
-}
-function crashPushState() {
-  if (!confirmCrash('flood history.pushState')) return;
-  log('Flooding pushState...');
+function crashReloadBomb() { log('Reload bomb...'); setInterval(function () { window.location.reload(); }, 50); }
+function crashBlobBomb() { log('Blob URL flood...'); var h = []; setInterval(function () { for (var n = 0; n < 500; n++) h.push(URL.createObjectURL(new Blob([new ArrayBuffer(1024 * 1024)]))); }, 0); }
+function crashThrow() { throw new Error('Deliberate test error from android-test.html'); }
+
+/* ---------- run all safe ---------- */
+function runAllSafe() {
+  log('--- running safe tests ---');
+  var fns = [testVibrate, testNetwork, testBattery, testLocalStorage, testIndexedDb, testCookie, testBeep, dumpUA, testClipboardWrite];
   var i = 0;
-  setInterval(function () { for (var n = 0; n < 5000; n++) history.pushState({}, '', 'crash' + (i++)); }, 0);
-}
-function crashRecursion() {
-  if (!confirmCrash('overflow the call stack')) return;
-  log('Recursing...');
-  (function r(n) { return r(n + 1) + 1; })(0);
-}
-function crashDom() {
-  if (!confirmCrash('flood the page with DOM nodes')) return;
-  log('Flooding DOM...');
-  setInterval(function () { for (var n = 0; n < 20000; n++) document.body.appendChild(document.createElement('div')); }, 0);
-}
-function crashThrow() {
-  if (!confirmCrash('throw an uncaught error')) return;
-  throw new Error('Deliberate test error from android-test.html');
+  (function next() { if (i >= fns.length) { log('--- done ---'); return; } run('runAll', fns[i++]); setTimeout(next, 400); })();
 }
 
-/* ---- feature table ---- */
+/* ---------- diagnostics ---------- */
+function gpuInfo() {
+  try {
+    var c = document.createElement('canvas');
+    var gl = c.getContext('webgl') || c.getContext('experimental-webgl');
+    if (!gl) return 'no WebGL';
+    var d = gl.getExtension('WEBGL_debug_renderer_info');
+    var r = d ? gl.getParameter(d.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+    return r + ' (maxTex ' + gl.getParameter(gl.MAX_TEXTURE_SIZE) + ')';
+  } catch (e) { return 'err ' + emsg(e); }
+}
+function parseEnv() {
+  var ua = navigator.userAgent;
+  var isWv = / wv\)/.test(ua) || /; wv;/.test(ua) || /Version\/\d.*Chrome/.test(ua) && / wv/.test(ua);
+  if (/\bwv\b/.test(ua)) isWv = true;
+  var chrome = (ua.match(/Chrome\/(\d+)/) || [])[1] || '?';
+  var android = (ua.match(/Android (\d+(\.\d+)?)/) || [])[1] || '?';
+  var model = (ua.match(/;\s*([^;]+)\s+Build\//) || [])[1] || '?';
+  return { isWv: isWv, chrome: chrome, android: android, model: model, ua: ua };
+}
+function lsWorks() { try { localStorage.setItem('_t', '1'); localStorage.removeItem('_t'); return true; } catch (e) { return false; } }
 (function () {
+  var env = parseEnv();
+  var b = document.getElementById('envBanner');
+  if (env.isWv) {
+    b.className = 'banner wv';
+    b.innerHTML = 'ANDROID WEBVIEW detected (embedded in an app). Engine: Chromium ' + env.chrome + ', Android ' + env.android + ', device ' + env.model + '. Native dialogs and custom URL schemes depend on the host app.';
+  } else {
+    b.className = 'banner br';
+    b.innerHTML = 'Standalone browser. Engine: Chromium ' + env.chrome + ', Android ' + env.android + ', device ' + env.model + '.';
+  }
+
   var c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  var diag = [
+    ['Is WebView (wv)', env.isWv ? 'YES' : 'no'],
+    ['Chromium version', env.chrome],
+    ['Android version', env.android],
+    ['Device model', env.model],
+    ['hardwareConcurrency', '' + (navigator.hardwareConcurrency || '?')],
+    ['deviceMemory (GB)', '' + (navigator.deviceMemory || '?')],
+    ['devicePixelRatio', '' + (window.devicePixelRatio || '?')],
+    ['Screen', screen.width + 'x' + screen.height],
+    ['maxTouchPoints', '' + (navigator.maxTouchPoints || 0)],
+    ['Languages', (navigator.languages || [navigator.language]).join(',')],
+    ['Online', '' + navigator.onLine],
+    ['cookieEnabled', '' + navigator.cookieEnabled],
+    ['Network', c ? (c.effectiveType || c.type || '?') : 'n/a'],
+    ['GPU', gpuInfo()]
+  ];
+  fill('diag', diag, true);
+
   var feats = [
+    ['Arrow functions (ES6)', (function () { try { eval('(()=>0)'); return true; } catch (e) { return false; } })()],
+    ['async/await (ES2017)', (function () { try { eval('(async()=>0)'); return true; } catch (e) { return false; } })()],
+    ['Promises', typeof Promise !== 'undefined'],
+    ['fetch', typeof fetch !== 'undefined'],
+    ['localStorage', lsWorks()],
+    ['IndexedDB', !!window.indexedDB],
+    ['Service Worker', 'serviceWorker' in navigator],
+    ['Web Workers', !!window.Worker],
+    ['WebGL', (function () { try { return !!document.createElement('canvas').getContext('webgl'); } catch (e) { return false; } })()],
+    ['Web Audio', !!(window.AudioContext || window.webkitAudioContext)],
     ['Web Share', !!navigator.share],
     ['Share files', !!navigator.canShare],
     ['Vibration', !!navigator.vibrate],
     ['Geolocation', !!navigator.geolocation],
     ['Battery', !!navigator.getBattery],
-    ['Network info', !!c],
-    ['Device orientation', !!window.DeviceOrientationEvent],
-    ['Device motion', !!window.DeviceMotionEvent],
     ['Camera (getUserMedia)', !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)],
     ['Wake Lock', !!navigator.wakeLock],
-    ['Fullscreen', !!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)],
     ['Clipboard write', !!(navigator.clipboard && navigator.clipboard.writeText)],
     ['Clipboard read', !!(navigator.clipboard && navigator.clipboard.readText)],
-    ['Notifications', ('Notification' in window)],
-    ['localStorage', (function () { try { return !!window.localStorage; } catch (e) { return false; } })()],
-    ['Web Audio', !!(window.AudioContext || window.webkitAudioContext)],
-    ['Service Worker', ('serviceWorker' in navigator)],
-    ['Promises', (typeof Promise !== 'undefined')],
-    ['Arrow functions (ES6)', (function () { try { eval('(()=>0)'); return true; } catch (e) { return false; } })()]
+    ['Notifications', 'Notification' in window]
   ];
-  var tb = document.getElementById('feat').getElementsByTagName('tbody')[0];
-  for (var i = 0; i < feats.length; i++) {
-    var tr = document.createElement('tr');
-    var td1 = document.createElement('td'); td1.textContent = feats[i][0];
-    var td2 = document.createElement('td');
-    td2.textContent = feats[i][1] ? 'yes' : 'no';
-    td2.className = feats[i][1] ? 'yes' : 'no';
-    tr.appendChild(td1); tr.appendChild(td2); tb.appendChild(tr);
-  }
+  fill('feat', feats, false);
 })();
+function fill(id, rows, asVal) {
+  var tb = document.getElementById(id).getElementsByTagName('tbody')[0];
+  for (var i = 0; i < rows.length; i++) {
+    var tr = document.createElement('tr');
+    var a = document.createElement('td'); a.textContent = rows[i][0];
+    var v = document.createElement('td');
+    if (asVal) { v.textContent = rows[i][1]; v.className = (rows[i][1] === 'YES') ? 'yes' : 'val'; }
+    else { v.textContent = rows[i][1] ? 'yes' : 'no'; v.className = rows[i][1] ? 'yes' : 'no'; }
+    tr.appendChild(a); tr.appendChild(v); tb.appendChild(tr);
+  }
+}
+function copyDiag() {
+  var txt = 'UA: ' + navigator.userAgent + '\n';
+  var tb = document.getElementById('diag').getElementsByTagName('td');
+  for (var i = 0; i < tb.length; i += 2) txt += tb[i].textContent + ': ' + tb[i + 1].textContent + '\n';
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(function () { log('Diagnostics copied to clipboard'); }).catch(function () { log(txt); });
+  } else { log(txt); }
+}
 </script>
 </body>
 </html>
