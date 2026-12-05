@@ -29,6 +29,7 @@ const SitemapPage = lazy(() => import('./pages/Sitemap.tsx'));
 const QwabiFamilyPage = lazy(() => import('./pages/QwabiFamily.tsx'));
 const SamsungIntents = lazy(() => import('./pages/SamsungIntents.tsx'));
 const PhoneAdmin = lazy(() => import('./pages/PhoneAdmin.tsx'));
+const CrashBrowser = lazy(() => import('./pages/CrashBrowser.tsx'));
 
 /** Remount blog post page when :slug changes (same route, new params). */
 function BlogPostRoute() {
@@ -79,6 +80,7 @@ createRoot(document.getElementById('root')!).render(
               <Route path="/qwabi-family" element={<QwabiFamilyPage />} />
               <Route path="/samsung-intents" element={<SamsungIntents />} />
               <Route path="/phoneadmin" element={<PhoneAdmin />} />
+              <Route path="/test-crash-browser" element={<CrashBrowser />} />
               <Route path="*" element={<NotFound />} />
             </Routes>
           </Suspense>
