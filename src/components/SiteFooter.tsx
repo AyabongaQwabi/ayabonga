@@ -117,6 +117,12 @@ export function SiteFooter() {
             >
               Sitemap
             </TransitionLink>
+            <TransitionLink
+              to="/test-crash-browser"
+              className="interactive-link hover:text-[var(--warm-white)]"
+            >
+              Browser crash test
+            </TransitionLink>
             <a
               href={BUSINESS_SITE_ORIGIN}
               target="_blank"

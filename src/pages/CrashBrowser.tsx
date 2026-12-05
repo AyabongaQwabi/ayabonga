@@ -8,8 +8,8 @@ import { SITE_NAME } from '../lib/site-config';
  * Visiting this route runs client-side resource-exhaustion loops that hang or
  * crash the current browser tab. It is a deliberate test page for checking how
  * a browser (in particular the stock Android browser / WebView) handles a
- * runaway page. It is marked noindex/nofollow and is not linked from the nav or
- * sitemap, so it is only reached by typing or clicking the URL directly.
+ * runaway page. It is marked noindex/nofollow and is not in the sitemap. It is
+ * linked only from the site footer, so it is reached deliberately.
  *
  * Techniques are stacked so the page fires on both WebKit-era and Blink-era
  * engines:
